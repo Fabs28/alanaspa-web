@@ -1,0 +1,120 @@
+<app-admin-nav />
+
+<main>
+    <h1>{{ esNueva ? 'Nueva reserva' : 'Editar reserva #' + idReserva }}</h1>
+
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    <form (ngSubmit)="guardar()">
+
+        <!-- 1. CLIENTE -->
+        <fieldset>
+            <legend>1. Cliente</legend>
+            @if (esNueva) {
+                <div class="modo">
+                    <label><input type="radio" name="modoCliente" value="existente" [(ngModel)]="modoCliente"> Buscar cliente</label>
+                    <label><input type="radio" name="modoCliente" value="nuevo" [(ngModel)]="modoCliente"> Registrar cliente nuevo</label>
+                </div>
+
+                @if (modoCliente === 'existente') {
+                    <input type="text" name="busqueda" placeholder="Buscar por nombre o teléfono" [(ngModel)]="busqueda">
+                    <select name="idCliente" size="5" [(ngModel)]="idCliente">
+                        @for (c of clientesFiltrados; track c.idCliente) {
+                            <option [ngValue]="c.idCliente">{{ c.nombres }} {{ c.apellidos }} — {{ c.telefono }}</option>
+                        }
+                    </select>
+                    @if (clientesFiltrados.length === 0) {
+                        <small>No hay coincidencias. Usa "Registrar cliente nuevo".</small>
+                    }
+                } @else {
+                    <div class="row">
+                        <div><label>Nombres</label>
+                            <input type="text" name="nNombres" maxlength="100" [(ngModel)]="nuevo.nombres"></div>
+                        <div><label>Apellidos</label>
+                            <input type="text" name="nApellidos" maxlength="100" [(ngModel)]="nuevo.apellidos"></div>
+                    </div>
+                    <div class="row">
+                        <div><label>Teléfono</label>
+                            <input type="tel" name="nTelefono" maxlength="20" [(ngModel)]="nuevo.telefono"></div>
+                        <div><label>Correo (opcional)</label>
+                            <input type="email" name="nCorreo" maxlength="150" [(ngModel)]="nuevo.correo"></div>
+                    </div>
+                    <small>Si la clienta tiene cuenta en la web, usa el mismo correo para que vea sus citas.</small>
+                }
+            } @else {
+                <p><strong>{{ clienteEdicion }}</strong></p>
+            }
+        </fieldset>
+
+        <!-- 2. SERVICIOS -->
+        <fieldset>
+            <legend>2. Servicios</legend>
+            <div class="cab"><span>Servicio</span><span>Cant.</span><span>Precio (S/)</span><span></span></div>
+            @for (l of lineas; track $index) {
+                <div class="linea">
+                    <select [name]="'servicio' + $index" [ngModel]="l.idServicio" (ngModelChange)="alElegir(l, $event)">
+                        <option [ngValue]="null">— Selecciona un servicio —</option>
+                        @for (s of servicios; track s.idServicio) {
+                            @if (s.activo || s.idServicio === l.idServicio) {
+                                <option [ngValue]="s.idServicio">{{ s.categoria?.nombre }} — {{ s.nombre }}</option>
+                            }
+                        }
+                    </select>
+                    <input type="number" [name]="'cantidad' + $index" min="1" [ngModel]="l.cantidad"
+                           (ngModelChange)="l.cantidad = $event; recalcularFin()">
+                    <input type="number" [name]="'precio' + $index" min="0" step="0.01" [(ngModel)]="l.precioUnitario">
+                    <button class="btn quitar" type="button" (click)="quitarLinea($index)" [disabled]="lineas.length === 1">✕</button>
+                </div>
+                @if (esRango(l)) {
+                    <small>Precio variable ({{ rangoTexto(l) }}): escribe el precio acordado con la clienta.</small>
+                }
+            }
+            <button class="btn mas" type="button" (click)="agregarLinea()">+ Agregar otro servicio</button>
+            <p class="resumen">Duración estimada: <strong>{{ minutosTotales }} min</strong> · Total: <strong>S/ {{ total | number:'1.2-2' }}</strong></p>
+        </fieldset>
+
+        <!-- 3. FECHA Y HORA -->
+        <fieldset>
+            <legend>3. Fecha y hora</legend>
+            <div class="row">
+                <div><label>Fecha de la cita</label>
+                    <input type="date" name="fechaCita" required [min]="esNueva ? hoy : ''" [(ngModel)]="fechaCita"></div>
+                <div><label>Hora de inicio</label>
+                    <input type="time" name="horaInicio" required [ngModel]="horaInicio"
+                           (ngModelChange)="horaInicio = $event; recalcularFin()"></div>
+                <div><label>Hora de fin</label>
+                    <input type="time" name="horaFin" [ngModel]="horaFin"
+                           (ngModelChange)="horaFin = $event; finManual = true"></div>
+            </div>
+            <small>La hora de fin se calcula con la duración de los servicios.
+                <button class="enlace" type="button" (click)="autoFin()">Recalcular</button></small>
+        </fieldset>
+
+        <!-- 4. DATOS DE LA RESERVA -->
+        <fieldset>
+            <legend>4. Datos de la reserva</legend>
+            <div class="row">
+                <div><label>Origen</label>
+                    <select name="origen" [(ngModel)]="origen">
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="presencial">Presencial</option>
+                        <option value="web">Web</option>
+                    </select></div>
+                @if (esNueva) {
+                    <div><label>Estado inicial</label>
+                        <select name="estado" [(ngModel)]="estado">
+                            <option value="confirmada">Confirmada (ya acordada)</option>
+                            <option value="pendiente">Pendiente (por confirmar)</option>
+                        </select></div>
+                }
+            </div>
+            <label>Observaciones (opcional)</label>
+            <textarea name="observaciones" rows="3" [(ngModel)]="observaciones"></textarea>
+        </fieldset>
+
+        <p style="margin-top:24px">
+            <button class="btn" type="submit" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Guardar en la agenda' }}</button>
+            <a class="btn cancel" routerLink="/admin/reservas">Cancelar</a>
+        </p>
+    </form>
+</main>

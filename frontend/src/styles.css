@@ -1,0 +1,59 @@
+:root {
+    --rose-900: #7a2e45;
+    --rose-700: #a84a60;
+    --rose-600: #b0526a;
+    --rose-300: #e8c4cc;
+    --rose-100: #f8e9ec;
+    --rose-50: #fdf5f6;
+    --text: #3a2a2e;
+    --muted: #8a7479;
+    --border: #ecd9dd;
+    --radius: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--text);
+    background: #fff;
+}
+a { color: inherit; text-decoration: none; }
+/* ===== Panel de administración: tipografía y detalles comunes ===== */
+:is(app-dashboard, app-reservas-lista, app-reserva-detalle, app-reserva-form,
+    app-servicios-lista, app-servicio-form, app-clientes-lista, app-cliente-form) :is(h1, h2) {
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    color: var(--rose-900);
+}
+:is(app-dashboard, app-reservas-lista, app-reserva-detalle, app-reserva-form,
+    app-servicios-lista, app-servicio-form, app-clientes-lista, app-cliente-form) :is(input, select, textarea, button) {
+    font-family: inherit;
+}
+:is(app-reservas-lista, app-reserva-detalle, app-reserva-form,
+    app-servicios-lista, app-servicio-form, app-clientes-lista, app-cliente-form) :is(input, select, textarea):focus {
+    outline: 2px solid var(--rose-300);
+    outline-offset: 1px;
+}
+
+/* ===== Panel de administración en celular ===== */
+@media (max-width: 760px) {
+    :is(app-dashboard, app-reservas-lista, app-reserva-detalle, app-reserva-form,
+        app-servicios-lista, app-servicio-form, app-clientes-lista, app-cliente-form) main {
+        padding: 18px 14px !important;
+    }
+    :is(app-dashboard, app-reservas-lista, app-reserva-detalle, app-reserva-form,
+        app-servicios-lista, app-servicio-form, app-clientes-lista, app-cliente-form) :is(.top, .nav-semana, .filtros, .acciones) {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    /* Las tablas se desplazan de lado en vez de romper la pantalla */
+    :is(app-dashboard, app-reservas-lista, app-servicios-lista, app-clientes-lista, app-reserva-detalle) table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+    }
+    :is(app-reserva-form, app-servicio-form, app-cliente-form) :is(input, select, textarea) { max-width: 100%; }
+}

@@ -1,0 +1,41 @@
+<app-admin-nav />
+
+<main>
+    <div class="top">
+        <h1>Gestión de clientes</h1>
+        <a class="btn nuevo" routerLink="/admin/clientes/nuevo">+ Nuevo cliente</a>
+    </div>
+
+    @if (mensaje()) { <div class="ok">{{ mensaje() }}</div> }
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    <table>
+        <thead>
+        <tr><th>#</th><th>Nombre completo</th><th>Teléfono</th><th>Correo</th><th>Cuenta web</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        @for (c of clientes(); track c.idCliente) {
+            <tr>
+                <td>{{ c.idCliente }}</td>
+                <td>{{ c.nombres }} {{ c.apellidos }}</td>
+                <td>{{ c.telefono }}</td>
+                <td>{{ c.correo }}</td>
+                <td>
+                    @if (c.conCuenta) { <span class="tag web" title="Se registró en la página con este correo">Registrada</span> }
+                    @else { <small class="sin">—</small> }
+                </td>
+                <td>
+                    <span class="tag" [class.activo]="c.activo" [class.inactivo]="!c.activo">{{ c.activo ? 'Activo' : 'Inactivo' }}</span>
+                </td>
+                <td>
+                    <a class="btn res" [routerLink]="['/admin/reservas/nueva']" [queryParams]="{ cliente: c.idCliente }">Reservar</a>
+                    <a class="btn hist" [routerLink]="['/admin/reservas']" [queryParams]="{ cliente: c.idCliente }">Historial</a>
+                    <a class="btn edit" [routerLink]="['/admin/clientes', c.idCliente, 'editar']">Editar</a>
+                    <button class="btn off" type="button" (click)="cambiarEstado(c)">{{ c.activo ? 'Desactivar' : 'Activar' }}</button>
+                    <button class="btn del" type="button" (click)="eliminar(c)">Eliminar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</main>

@@ -1,0 +1,61 @@
+<app-admin-nav />
+
+<main>
+    @if (detalle(); as d) {
+        <div class="top">
+            <h1>Reserva #{{ d.reserva.idReserva }} <span [class]="'tag ' + d.reserva.estado">{{ etiqueta(d.reserva.estado) }}</span></h1>
+            <a class="btn volver" routerLink="/admin/reservas">← Volver a la agenda</a>
+        </div>
+
+        @if (mensaje()) { <div class="ok">{{ mensaje() }}</div> }
+        @if (error()) { <div class="err">{{ error() }}</div> }
+
+        <section class="card">
+            <p><strong>Cliente:</strong> {{ d.reserva.cliente }} · {{ d.reserva.telefono }}</p>
+            <p><strong>Profesional:</strong> {{ d.reserva.profesional }}</p>
+            <p><strong>Fecha:</strong> {{ fecha(d.reserva.fechaCita) }} · {{ hh(d.reserva.horaInicio) }} – {{ hh(d.reserva.horaFin) }}</p>
+            <p><strong>Origen:</strong> {{ d.reserva.origen }}</p>
+            @if (d.reserva.observaciones) { <p><strong>Observaciones:</strong> {{ d.reserva.observaciones }}</p> }
+
+            <table>
+                <thead><tr><th>Servicio</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+                <tbody>
+                @for (s of d.reserva.servicios; track s.idServicio) {
+                    <tr>
+                        <td>{{ s.nombre }}</td><td>{{ s.cantidad }}</td>
+                        <td>S/ {{ s.precioUnitario | number:'1.2-2' }}</td><td>S/ {{ s.subtotal | number:'1.2-2' }}</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot><tr><td colspan="3"><strong>Total</strong></td><td><strong>S/ {{ d.reserva.total | number:'1.2-2' }}</strong></td></tr></tfoot>
+            </table>
+
+            <div class="acciones">
+                @if (editable(d.reserva.estado)) {
+                    <a class="btn edit" [routerLink]="['/admin/reservas', d.reserva.idReserva, 'editar']">Editar</a>
+                }
+                @if (d.reserva.estado === 'pendiente') {
+                    <button class="btn conf" type="button" (click)="cambiar('confirmada')">Confirmar</button>
+                }
+                @if (d.reserva.estado === 'confirmada') {
+                    <button class="btn comp" type="button" (click)="cambiar('completada')">Completar</button>
+                    <button class="btn off" type="button" (click)="cambiar('no_asistio')">No asistió</button>
+                }
+                @if (editable(d.reserva.estado)) {
+                    <button class="btn del" type="button" (click)="cambiar('cancelada')">Cancelar reserva</button>
+                }
+            </div>
+        </section>
+
+        <h2>Historial de estados</h2>
+        <ul class="historial">
+            @for (h of d.historial; track $index) {
+                <li>
+                    <strong>{{ fh(h.fechaCambio) }}</strong> —
+                    @if (h.estadoAnterior) { {{ etiqueta(h.estadoAnterior) }} → }
+                    {{ etiqueta(h.estadoNuevo) }}
+                </li>
+            }
+        </ul>
+    }
+</main>

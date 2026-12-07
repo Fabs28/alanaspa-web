@@ -1,0 +1,79 @@
+<app-navbar [nombre]="nombreNegocio()" [whatsappLink]="linkNueva()" />
+
+<header class="cabecera">
+    <div class="cabecera__in">
+        <p class="eyebrow">TU ESPACIO EN ALANA SPA</p>
+        <h1>Mis reservas</h1>
+        <p class="sub"><i class="bi bi-person-circle"></i> Sesión iniciada como <strong>{{ auth.perfil?.correo }}</strong></p>
+    </div>
+</header>
+
+<main>
+    @if (mensaje()) { <div class="ok"><i class="bi bi-check-circle"></i> {{ mensaje() }}</div> }
+    @if (error()) { <div class="err"><i class="bi bi-exclamation-circle"></i> {{ error() }}</div> }
+
+    <section>
+        <h2><i class="bi bi-calendar-heart"></i> Próximas citas</h2>
+        @for (r of proximas(); track r.idReserva) {
+            <article class="cita">
+                <div class="cita__fecha">
+                    <i class="bi bi-calendar3"></i>
+                    <span>{{ fecha(r.fechaCita) }}</span>
+                </div>
+                <div class="cita__info">
+                    <strong>{{ serviciosTexto(r) }}</strong>
+                    <p><i class="bi bi-clock"></i> {{ hh(r.horaInicio) }} – {{ hh(r.horaFin) }}</p>
+                    <p><i class="bi bi-person-heart"></i> con {{ r.profesional }}</p>
+                </div>
+                <div class="cita__lado">
+                    <span [class]="'tag ' + r.estado">{{ etiqueta(r.estado) }}</span>
+                    <span class="total">S/ {{ r.total | number:'1.2-2' }}</span>
+                    <button class="cancelar" type="button" (click)="cancelar(r)"><i class="bi bi-x-circle"></i> Cancelar cita</button>
+                </div>
+            </article>
+        } @empty {
+            @if (cargado()) {
+                <div class="vacio">
+                    <span class="vacio__icono"><i class="bi bi-flower1"></i></span>
+                    <p>No tienes citas próximas.</p>
+                    <small>Para reservar, escríbenos por WhatsApp y coordinamos tu fecha y hora.</small>
+                    <a class="wa" [href]="linkNueva()" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Reservar por WhatsApp</a>
+                </div>
+            }
+        }
+        @if (proximas().length > 0) {
+            <a class="wa wa--suave" [href]="linkNueva()" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Reservar otra cita por WhatsApp</a>
+        }
+    </section>
+
+    <section>
+        <h2><i class="bi bi-journal-text"></i> Historial de reservas</h2>
+        @if (historial().length > 0) {
+            <div class="tabla">
+                <table>
+                    <thead><tr><th>Fecha</th><th>Hora</th><th>Servicios</th><th>Total</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    @for (r of historial(); track r.idReserva) {
+                        <tr>
+                            <td data-l="Fecha">{{ fecha(r.fechaCita) }}</td>
+                            <td data-l="Hora">{{ hh(r.horaInicio) }}</td>
+                            <td data-l="Servicios">{{ serviciosTexto(r) }}</td>
+                            <td data-l="Total">S/ {{ r.total | number:'1.2-2' }}</td>
+                            <td data-l="Estado"><span [class]="'tag ' + r.estado">{{ etiqueta(r.estado) }}</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        } @else if (cargado()) {
+            <div class="vacio vacio--chico">
+                <span class="vacio__icono"><i class="bi bi-journal-bookmark"></i></span>
+                <p>Aún no tienes reservas en tu historial.</p>
+            </div>
+        }
+    </section>
+
+    @if (cargado() && reservas().length === 0) {
+        <p class="nota"><i class="bi bi-info-circle"></i> ¿Ya te atendimos y no ves tus citas? Pide a Alana Spa que registre en tu ficha el mismo correo de esta cuenta.</p>
+    }
+</main>

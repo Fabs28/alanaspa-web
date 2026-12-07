@@ -1,0 +1,162 @@
+<app-admin-nav />
+
+<main>
+    <div class="top">
+        <div>
+            <h1>Dashboard</h1>
+            @if (datos(); as d) {
+                <p class="sub">Semana del {{ fecha(d.desde) }} al {{ fecha(d.hasta) }}
+                    @if (esSemanaActual()) { <span class="chip">Esta semana</span> }</p>
+            }
+        </div>
+        <div class="nav-semana">
+            <button type="button" (click)="semana(-1)" aria-label="Semana anterior">‹ Anterior</button>
+            <button type="button" (click)="semana(0)" [disabled]="esSemanaActual()">Hoy</button>
+            <button type="button" (click)="semana(1)" aria-label="Semana siguiente">Siguiente ›</button>
+            <a class="btn nuevo" routerLink="/admin/reservas/nueva">+ Nueva reserva</a>
+        </div>
+    </div>
+
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    @if (datos(); as d) {
+        <!-- ===== Tarjetas resumen ===== -->
+        <section class="kpis">
+            <div class="kpi">
+                <span class="lbl">Reservas de la semana</span>
+                <strong>{{ d.resumen.reservas }}</strong>
+                <small>{{ d.resumen.canceladas }} canceladas aparte</small>
+            </div>
+            <div class="kpi">
+                <span class="lbl">Citas hoy</span>
+                <strong>{{ esSemanaActual() ? d.resumen.hoy : '—' }}</strong>
+                <small>{{ fecha(d.hoyFecha) }}</small>
+            </div>
+            <div class="kpi" [class.alerta]="d.resumen.porConfirmar > 0">
+                <span class="lbl">Por confirmar</span>
+                <strong>{{ d.resumen.porConfirmar }}</strong>
+                <small>reservas pendientes</small>
+            </div>
+            <div class="kpi">
+                <span class="lbl">Atendidas</span>
+                <strong>{{ d.resumen.completadas }}</strong>
+                <small>{{ d.resumen.noAsistio }} no asistieron</small>
+            </div>
+            <div class="kpi">
+                <span class="lbl">Monto atendido</span>
+                <strong>S/ {{ d.resumen.montoAtendido | number:'1.2-2' }}</strong>
+                <small>S/ {{ d.resumen.montoPorAtender | number:'1.2-2' }} por atender</small>
+            </div>
+            <div class="kpi">
+                <span class="lbl">Clientes activos</span>
+                <strong>{{ d.resumen.clientesActivos }}</strong>
+                <small>{{ d.resumen.clientesConCuenta }} con cuenta web</small>
+            </div>
+        </section>
+
+        <div class="grid">
+            <!-- ===== Reservas por día ===== -->
+            <section class="card">
+                <h2>Reservas por día</h2>
+                <div class="barras" role="img" [attr.aria-label]="'Reservas por día de la semana'">
+                    @for (dia of d.dias; track dia.fecha; let i = $index) {
+                        <div class="col" [class.hoy]="dia.fecha === d.hoyFecha">
+                            <div class="tip">{{ diaCorto(i) }} {{ fecha(dia.fecha) }}<br>
+                                {{ dia.reservas }} reservas · {{ dia.completadas }} atendidas
+                                @if (dia.canceladas) { · {{ dia.canceladas }} canceladas }</div>
+                            <span class="val">{{ dia.reservas || '' }}</span>
+                            <div class="pila">
+                                <div class="bar" [style.height.%]="pct(dia.reservas, maxDia())"></div>
+                            </div>
+                            <span class="dia">{{ diaCorto(i) }}</span>
+                            <span class="num">{{ fecha(dia.fecha).slice(0, 5) }}</span>
+                        </div>
+                    }
+                </div>
+                <p class="nota">No incluye canceladas. Pasa el mouse sobre cada día para ver el detalle.</p>
+            </section>
+
+            <!-- ===== Servicios más pedidos ===== -->
+            <section class="card">
+                <div class="card-top">
+                    <h2>Servicios más pedidos</h2>
+                    <div class="toggle">
+                        <button type="button" [class.on]="!verHistorico()" (click)="verHistorico.set(false)">Semana</button>
+                        <button type="button" [class.on]="verHistorico()" (click)="verHistorico.set(true)">Histórico</button>
+                    </div>
+                </div>
+                @for (s of servicios(); track s.idServicio; let i = $index) {
+                    <div class="hbar" [title]="s.nombre + ': ' + s.cantidad + ' veces · S/ ' + (s.monto | number:'1.2-2')">
+                        <span class="pos">{{ i + 1 }}</span>
+                        <div class="hbar-body">
+                            <div class="hbar-txt"><span>{{ s.nombre }}</span><strong>{{ s.cantidad }}</strong></div>
+                            <div class="track"><div class="fill" [style.width.%]="pct(s.cantidad, maxServicio())"></div></div>
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="vacio">Aún no hay servicios reservados {{ verHistorico() ? '' : 'esta semana' }}.</p>
+                }
+            </section>
+
+            <!-- ===== Próximas citas ===== -->
+            <section class="card ancho">
+                <h2>Próximas citas de la semana</h2>
+                <table>
+                    <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicios</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    @for (r of d.proximas; track r.idReserva) {
+                        <tr>
+                            <td>{{ fecha(r.fechaCita) }}</td>
+                            <td>{{ hh(r.horaInicio) }} – {{ hh(r.horaFin) }}</td>
+                            <td>{{ r.cliente }}<br><small>{{ r.telefono }}</small></td>
+                            <td>{{ serviciosTexto(r.servicios) }}</td>
+                            <td><span [class]="'tag ' + r.estado">{{ etiqueta(r.estado) }}</span></td>
+                            <td><a class="btn ver" [routerLink]="['/admin/reservas', r.idReserva]">Ver</a></td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="6" class="vacio">No hay citas pendientes o confirmadas por venir en esta semana.</td></tr>
+                    }
+                    </tbody>
+                </table>
+                <a class="link" routerLink="/admin/reservas">Ver toda la agenda →</a>
+            </section>
+
+            <!-- ===== Estados y origen ===== -->
+            <section class="card">
+                <h2>Estado de las reservas</h2>
+                @for (e of estadosLista(); track e.k) {
+                    <div class="fila-dato">
+                        <span [class]="'tag ' + e.k">{{ etiqueta(e.k) }}</span>
+                        <span class="mini-track"><span class="mini-fill" [style.width.%]="pct(e.v, totalEstados())"></span></span>
+                        <strong>{{ e.v }}</strong>
+                    </div>
+                }
+                <h2 class="sep">¿Por dónde llegan?</h2>
+                @for (o of origenesLista(); track o.k) {
+                    <div class="fila-dato">
+                        <span class="origen">{{ origenTexto(o.k) }}</span>
+                        <span class="mini-track"><span class="mini-fill" [style.width.%]="pct(o.v, totalOrigenes())"></span></span>
+                        <strong>{{ o.v }}</strong>
+                    </div>
+                }
+            </section>
+
+            <!-- ===== Clientes frecuentes ===== -->
+            <section class="card">
+                <h2>Clientes más frecuentes</h2>
+                @for (c of d.clientesFrecuentes; track c.idCliente; let i = $index) {
+                    <a class="cliente" [routerLink]="['/admin/reservas']" [queryParams]="{ cliente: c.idCliente }">
+                        <span class="pos">{{ i + 1 }}</span>
+                        <span class="cli-txt">{{ c.nombre }}<br><small>{{ c.telefono }}</small></span>
+                        <strong>{{ c.reservas }} <small>{{ c.reservas === 1 ? 'reserva' : 'reservas' }}</small></strong>
+                    </a>
+                } @empty {
+                    <p class="vacio">Todavía no hay reservas registradas.</p>
+                }
+                <p class="nota">Histórico, sin contar canceladas.</p>
+            </section>
+        </div>
+    } @else if (!error()) {
+        <p class="vacio">Cargando…</p>
+    }
+</main>

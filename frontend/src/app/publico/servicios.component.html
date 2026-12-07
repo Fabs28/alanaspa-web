@@ -1,0 +1,92 @@
+<app-navbar [nombre]="negocio()?.nombre" [whatsappLink]="linkGeneral()" />
+
+<!-- ===== ENCABEZADO ===== -->
+<section class="banner">
+    <p class="eyebrow">LO QUE HACEMOS</p>
+    <h1>Nuestros servicios</h1>
+    <p class="banner__text">Elige uno o varios servicios y consúltanos por WhatsApp: recibiremos tu mensaje con lo que escogiste y sus precios.</p>
+</section>
+
+<!-- ===== ACCESOS A CADA CATEGORÍA ===== -->
+@if (categoriasVisibles().length > 1) {
+    <nav class="chips" aria-label="Categorías">
+        <button type="button" class="chip" [class.activo]="categoriaActiva() === null" (click)="filtrar(null)">
+            <i class="bi bi-grid"></i> Todos
+        </button>
+        @for (cat of categoriasVisibles(); track cat.idCategoria) {
+            <button type="button" class="chip" [class.activo]="categoriaActiva() === cat.idCategoria" (click)="filtrar(cat)">
+                <i [class]="'bi ' + icono(cat)"></i> {{ cat.nombre }}
+            </button>
+        }
+    </nav>
+}
+
+<main>
+    @for (cat of categoriasMostradas(); track cat.idCategoria) {
+        <section class="categoria" [id]="'cat-' + cat.idCategoria">
+            <header class="categoria__head">
+                <span class="categoria__icon"><i [class]="'bi ' + icono(cat)"></i></span>
+                <div>
+                    <h2>{{ cat.nombre }}</h2>
+                    @if (cat.descripcion) { <p>{{ cat.descripcion }}</p> }
+                </div>
+            </header>
+
+            <div class="grid">
+                @for (s of cat.servicios; track s.idServicio) {
+                    <article class="card" [class.elegido]="estaSeleccionado(s)">
+                        <h3>{{ s.nombre }}</h3>
+                        @if (s.duracionMinutos) {
+                            <span class="duracion"><i class="bi bi-clock"></i> {{ s.duracionMinutos }} min</span>
+                        }
+                        @if (s.descripcion) { <p class="card__desc">{{ s.descripcion }}</p> }
+
+                        <div class="card__foot">
+                            <span class="precio">
+                                @if (s.precio !== null) {
+                                    S/ {{ s.precio | number:'1.2-2' }}
+                                } @else {
+                                    S/ {{ s.precioDesde | number:'1.0-0' }} - {{ s.precioHasta | number:'1.0-0' }}
+                                }
+                            </span>
+                            <div class="acciones">
+                                <button type="button" class="agregar" [class.on]="estaSeleccionado(s)"
+                                        [attr.aria-pressed]="estaSeleccionado(s)" (click)="alternar(s)">
+                                    <i class="bi" [class.bi-plus-lg]="!estaSeleccionado(s)" [class.bi-check2]="estaSeleccionado(s)"></i>
+                                    {{ estaSeleccionado(s) ? 'Agregado' : 'Agregar' }}
+                                </button>
+                                <a class="wa" [href]="linkWa(s)" target="_blank" rel="noopener"
+                                   title="Consultar por WhatsApp" aria-label="Consultar por WhatsApp">
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+
+    @if (cargado() && categoriasVisibles().length === 0) {
+        <p class="vacio">Pronto publicaremos nuestros servicios.</p>
+    }
+
+    <!-- ===== CIERRE ===== -->
+    <section class="cierre">
+        <h2>¿No encuentras lo que buscas?</h2>
+        <p>Cuéntanos qué necesitas y te recomendamos el mejor cuidado para ti.</p>
+        <a class="cierre__btn" [href]="linkGeneral()" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Escríbenos por WhatsApp</a>
+    </section>
+</main>
+
+<!-- ===== BARRA DE SELECCIÓN ===== -->
+@if (seleccionados().length > 0) {
+    <div class="barra" role="status">
+        <div class="barra__info">
+            <strong>{{ seleccionados().length }} {{ seleccionados().length === 1 ? 'servicio elegido' : 'servicios elegidos' }}</strong>
+            <small>{{ hayPrecioVariable() ? 'Desde' : 'Total estimado' }} S/ {{ totalEstimado() | number:'1.2-2' }}</small>
+        </div>
+        <button type="button" class="limpiar" (click)="limpiar()">Limpiar</button>
+        <a class="barra__wa" [href]="linkSeleccion()" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Consultar por WhatsApp</a>
+    </div>
+}

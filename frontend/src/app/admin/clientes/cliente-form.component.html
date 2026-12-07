@@ -1,0 +1,32 @@
+<app-admin-nav />
+
+<main>
+    <h1>{{ esNuevo ? 'Nuevo cliente' : 'Editar cliente' }}</h1>
+
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    <form (ngSubmit)="guardar()">
+        <div class="row">
+            <div><label>Nombres</label>
+                <input type="text" name="nombres" maxlength="100" required [(ngModel)]="cliente.nombres"></div>
+            <div><label>Apellidos</label>
+                <input type="text" name="apellidos" maxlength="100" [(ngModel)]="cliente.apellidos"></div>
+        </div>
+
+        <label>Teléfono</label>
+        <input type="tel" name="telefono" maxlength="20" required [(ngModel)]="cliente.telefono">
+
+        <label>Correo</label>
+        <input type="email" name="correo" maxlength="150" [(ngModel)]="cliente.correo">
+
+        <div class="check">
+            <label><input type="checkbox" name="activo" [(ngModel)]="cliente.activo">
+                Activo</label>
+        </div>
+
+        <p style="margin-top:24px">
+            <button class="btn" type="submit">Guardar</button>
+            <a class="btn cancel" routerLink="/admin/clientes">Cancelar</a>
+        </p>
+    </form>
+</main>

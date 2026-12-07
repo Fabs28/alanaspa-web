@@ -1,0 +1,41 @@
+<app-admin-nav />
+
+<main>
+    <div class="top">
+        <h1>Gestión de servicios</h1>
+        <a class="btn nuevo" routerLink="/admin/servicios/nuevo">+ Nuevo servicio</a>
+    </div>
+
+    @if (mensaje()) { <div class="ok">{{ mensaje() }}</div> }
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    <table>
+        <thead>
+        <tr><th>#</th><th>Categoría</th><th>Servicio</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        @for (s of servicios(); track s.idServicio) {
+            <tr>
+                <td>{{ s.idServicio }}</td>
+                <td>{{ s.categoria?.nombre }}</td>
+                <td>{{ s.nombre }}</td>
+                <td>
+                    @if (s.precio !== null) {
+                        S/ {{ s.precio | number:'1.2-2' }}
+                    } @else {
+                        S/ {{ s.precioDesde | number:'1.0-0' }} - {{ s.precioHasta | number:'1.0-0' }}
+                    }
+                </td>
+                <td>
+                    <span class="tag" [class.activo]="s.activo" [class.inactivo]="!s.activo">{{ s.activo ? 'Activo' : 'Inactivo' }}</span>
+                </td>
+                <td>
+                    <a class="btn edit" [routerLink]="['/admin/servicios', s.idServicio, 'editar']">Editar</a>
+                    <button class="btn off" type="button" (click)="cambiarEstado(s)">{{ s.activo ? 'Desactivar' : 'Activar' }}</button>
+                    <button class="btn del" type="button" (click)="eliminar(s)">Eliminar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</main>

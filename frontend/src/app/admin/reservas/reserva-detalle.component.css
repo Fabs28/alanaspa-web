@@ -1,0 +1,20 @@
+:host { display: block; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background: #fbf3f3; color: #3b2b30; }
+main { padding: 30px 40px; max-width: 820px; }
+h1 { margin: .67em 0; }
+h2 { color: #a85a6a; margin-top: 28px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.card { background: #fff; border-radius: 10px; padding: 8px 22px 22px; box-shadow: 0 6px 22px rgba(168, 74, 96, .08); }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+th { background: #f0d9dc; text-align: left; }
+th, td, tfoot td { padding: 8px 10px; border-bottom: 1px solid #f3e6e8; font-size: .92em; }
+.acciones { margin-top: 18px; }
+.btn { display: inline-block; border: 0; cursor: pointer; padding: 8px 16px; border-radius: 6px; color: #fff; text-decoration: none; font-size: .9em; font-family: inherit; margin-right: 6px; }
+.volver { background: #888; } .edit { background: #4f7cac; } .conf { background: #3f8f5a; }
+.comp { background: #2f7a8a; } .off { background: #c9902c; } .del { background: #b23a48; }
+.ok { background: #dff3e3; padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+.err { background: #fbe0e0; padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+.tag { padding: 2px 10px; border-radius: 10px; font-size: .5em; vertical-align: middle; }
+.pendiente { background: #fff1c9; } .confirmada { background: #dff3e3; } .completada { background: #d6e4f5; }
+.cancelada { background: #fbe0e0; } .no_asistio { background: #e5e5e5; }
+.historial { background: #fff; border-radius: 10px; padding: 14px 22px 14px 40px; box-shadow: 0 6px 22px rgba(168, 74, 96, .08); }
+.historial li { margin: 6px 0; }

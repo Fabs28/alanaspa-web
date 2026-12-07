@@ -1,0 +1,63 @@
+<app-admin-nav />
+
+<main>
+    <div class="top">
+        <h1>Agenda de reservas @if (nombreCliente()) { <small>· {{ nombreCliente() }}</small> }</h1>
+        <a class="btn nuevo" routerLink="/admin/reservas/nueva">+ Nueva reserva</a>
+    </div>
+
+    @if (mensaje()) { <div class="ok">{{ mensaje() }}</div> }
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    <div class="filtros">
+        <input type="text" placeholder="Buscar por cliente o teléfono"
+               [ngModel]="filtroTexto()" (ngModelChange)="filtroTexto.set($event)">
+        <input type="date" [ngModel]="filtroFecha()" (ngModelChange)="filtroFecha.set($event)">
+        <select [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="completada">Completada</option>
+            <option value="cancelada">Cancelada</option>
+            <option value="no_asistio">No asistió</option>
+        </select>
+        @if (idCliente) { <a class="btn todas" routerLink="/admin/reservas">Ver todas</a> }
+    </div>
+
+    <table>
+        <thead>
+        <tr><th>#</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicios</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        @for (r of filtradas(); track r.idReserva) {
+            <tr>
+                <td>{{ r.idReserva }}</td>
+                <td>{{ fecha(r.fechaCita) }}</td>
+                <td>{{ hh(r.horaInicio) }} – {{ hh(r.horaFin) }}</td>
+                <td>{{ r.cliente }}<br><small>{{ r.telefono }}</small></td>
+                <td>{{ serviciosTexto(r) }}</td>
+                <td>S/ {{ r.total | number:'1.2-2' }}</td>
+                <td><span [class]="'tag ' + r.estado">{{ etiqueta(r.estado) }}</span></td>
+                <td>
+                    <a class="btn ver" [routerLink]="['/admin/reservas', r.idReserva]">Ver</a>
+                    @if (editable(r)) {
+                        <a class="btn edit" [routerLink]="['/admin/reservas', r.idReserva, 'editar']">Editar</a>
+                    }
+                    @if (r.estado === 'pendiente') {
+                        <button class="btn conf" type="button" (click)="cambiar(r, 'confirmada')">Confirmar</button>
+                    }
+                    @if (r.estado === 'confirmada') {
+                        <button class="btn comp" type="button" (click)="cambiar(r, 'completada')">Completar</button>
+                        <button class="btn off" type="button" (click)="cambiar(r, 'no_asistio')">No asistió</button>
+                    }
+                    @if (editable(r)) {
+                        <button class="btn del" type="button" (click)="cambiar(r, 'cancelada')">Cancelar</button>
+                    }
+                </td>
+            </tr>
+        } @empty {
+            <tr><td colspan="8" class="vacio">No hay reservas para mostrar.</td></tr>
+        }
+        </tbody>
+    </table>
+</main>

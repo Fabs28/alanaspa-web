@@ -1,0 +1,13 @@
+:host { display: block; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background: #fbf3f3; color: #3b2b30; }
+main { padding: 30px 40px; max-width: 640px; }
+h1 { margin: .67em 0; }
+label { display: block; margin-top: 14px; font-weight: bold; font-size: .92em; }
+input[type=text], input[type=number], input[type=tel], input[type=email], select, textarea {
+    width: 100%; box-sizing: border-box; padding: 9px; margin-top: 4px;
+    border: 1px solid #d9c3c7; border-radius: 6px; font-family: inherit; font-size: 1em; }
+.row { display: flex; gap: 12px; } .row > div { flex: 1; }
+.check { margin-top: 14px; }
+.btn { border: 0; cursor: pointer; padding: 10px 20px; border-radius: 8px; color: #fff; background: #a85a6a; font-family: inherit; font-size: 1em; text-decoration: none; display: inline-block; margin-right: 6px; }
+.cancel { background: #888; }
+.err { background: #fbe0e0; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; }
+small { color: #7a6a6f; }

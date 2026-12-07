@@ -1,0 +1,372 @@
+{
+  "info": {
+    "name": "Alana Spa - Webhook WhatsApp (asistente)",
+    "description": "Simula a Meta enviando los mensajes de una clienta. Ejecuta las peticiones EN ORDEN y mira la consola del backend: ahi aparece cada respuesta del asistente. Para repetir, usa otro valor en telefono_wa.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "verify_token",
+      "value": "mi-token-secreto"
+    },
+    {
+      "key": "app_secret",
+      "value": "el-app-secret-de-meta"
+    },
+    {
+      "key": "telefono_wa",
+      "value": "51912345678"
+    },
+    {
+      "key": "servicio_id",
+      "value": "1"
+    },
+    {
+      "key": "fecha_cita",
+      "value": "20/12/2026"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Verificar webhook (lo que hace Meta al registrar la URL)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token={{verify_token}}&hub.challenge=12345",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "whatsapp",
+            "webhook"
+          ],
+          "query": [
+            {
+              "key": "hub.mode",
+              "value": "subscribe"
+            },
+            {
+              "key": "hub.verify_token",
+              "value": "{{verify_token}}"
+            },
+            {
+              "key": "hub.challenge",
+              "value": "12345"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. 'hola' (pide el nombre)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"hola\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "3. Nombre",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"maría\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "4. Apellidos",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"pérez\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "5. Correo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"maria.perez@mail.com\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "6. Servicio (usa la variable servicio_id)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"{{servicio_id}}\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "7. Fecha (usa la variable fecha_cita, dd/mm/aaaa, futura)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"{{fecha_cita}}\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "8. Hora",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"4pm\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "9. Confirmar con SI (crea cliente + reserva pendiente)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"SI\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "Extra: cancelar la conversacion en curso",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('ts', Date.now().toString()); // fijo: el mismo valor se firma y se envia",
+              "const secreto = pm.collectionVariables.get('app_secret');",
+              "const cuerpo = pm.variables.replaceIn(pm.request.body.raw);",
+              "const hmac = CryptoJS.HmacSHA256(cuerpo, secreto).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: 'sha256=' + hmac });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"0\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15556386361\",\n              \"phone_number_id\": \"123\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Clienta de prueba\"\n                },\n                \"wa_id\": \"{{telefono_wa}}\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"{{telefono_wa}}\",\n                \"id\": \"wamid.{{ts}}\",\n                \"timestamp\": \"1764600000\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"cancelar\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    },
+    {
+      "name": "Extra: POST sin firma (debe dar 403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{base_url}}/api/whatsapp/webhook"
+      }
+    }
+  ]
+}

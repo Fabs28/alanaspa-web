@@ -1,0 +1,46 @@
+<app-admin-nav />
+
+<main>
+    <h1>{{ esNuevo ? 'Nuevo servicio' : 'Editar servicio' }}</h1>
+
+    @if (error()) { <div class="err">{{ error() }}</div> }
+
+    <form (ngSubmit)="guardar()">
+        <label>Categoría</label>
+        <select name="idCategoria" required [(ngModel)]="idCategoria">
+            @for (cat of categorias(); track cat.idCategoria) {
+                <option [ngValue]="cat.idCategoria">{{ cat.nombre }}</option>
+            }
+        </select>
+
+        <label>Nombre</label>
+        <input type="text" name="nombre" maxlength="200" required [(ngModel)]="servicio.nombre">
+
+        <label>Descripción</label>
+        <textarea name="descripcion" rows="4" [(ngModel)]="servicio.descripcion"></textarea>
+
+        <label>Precio (S/)</label>
+        <input type="number" step="0.01" min="0" name="precio" [(ngModel)]="servicio.precio">
+        <small>Si el servicio tiene precio variable, deja vacío y llena el rango:</small>
+
+        <div class="row">
+            <div><label>Precio desde</label>
+                <input type="number" step="0.01" min="0" name="precioDesde" [(ngModel)]="servicio.precioDesde"></div>
+            <div><label>Precio hasta</label>
+                <input type="number" step="0.01" min="0" name="precioHasta" [(ngModel)]="servicio.precioHasta"></div>
+        </div>
+
+        <label>Duración (minutos)</label>
+        <input type="number" min="0" name="duracionMinutos" [(ngModel)]="servicio.duracionMinutos">
+
+        <div class="check">
+            <label><input type="checkbox" name="activo" [(ngModel)]="servicio.activo">
+                Activo (visible en la página pública)</label>
+        </div>
+
+        <p style="margin-top:24px">
+            <button class="btn" type="submit">Guardar</button>
+            <a class="btn cancel" routerLink="/admin/servicios">Cancelar</a>
+        </p>
+    </form>
+</main>

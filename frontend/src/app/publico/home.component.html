@@ -1,0 +1,110 @@
+<!-- ===== NAVBAR ===== -->
+<app-navbar [nombre]="negocio()?.nombre" [whatsappLink]="linkGeneral()" />
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <div class="hero__image" style="background-image:url('/assets/img/spa-login.jpg')"></div>
+    <div class="hero__content">
+        <p class="eyebrow">BIENVENIDA A {{ negocio()?.nombre }}</p>
+        <h1>Tu bienestar también es belleza</h1>
+        <p class="hero__text">Servicios de cuidado personal, belleza y bienestar pensados para que te sientas increíble.</p>
+        <div class="hero__buttons">
+            <a class="btn btn--light" [href]="linkGeneral()" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Reservar por WhatsApp</a>
+            <a class="btn btn--outline" routerLink="/servicios">Conoce nuestros servicios</a>
+        </div>
+    </div>
+    <a class="hero__scroll" routerLink="/" fragment="nosotros" aria-label="Seguir bajando"><i class="bi bi-chevron-compact-down"></i></a>
+</section>
+
+<!-- ===== POR QUÉ ELEGIRNOS ===== -->
+<section class="section section--soft" id="nosotros">
+    <div class="section__head">
+        <p class="eyebrow">NOSOTROS</p>
+        <h2>¿Por qué elegirnos?</h2>
+    </div>
+    <ul class="why">
+        <li>
+            <span class="why__icon"><i class="bi bi-heart"></i></span>
+            <strong>Atención personalizada</strong>
+            <small>Cada visita se adapta a lo que necesitas.</small>
+        </li>
+        <li>
+            <span class="why__icon"><i class="bi bi-gem"></i></span>
+            <strong>Productos de calidad</strong>
+            <small>Cuidamos tu piel con productos seleccionados.</small>
+        </li>
+        <li>
+            <span class="why__icon"><i class="bi bi-calendar3"></i></span>
+            <strong>Reserva fácil</strong>
+            <small>Elige tu servicio y escríbenos por WhatsApp para coordinar tu cita.</small>
+        </li>
+        <li>
+            <span class="why__icon"><i class="bi bi-bell"></i></span>
+            <strong>Siempre informada</strong>
+            <small>Novedades y promociones directo a ti.</small>
+        </li>
+    </ul>
+</section>
+
+<!-- ===== EXPERIENCIA ===== -->
+<section class="experience" aria-label="Experiencia Alana Spa">
+    <div class="experience__intro">
+        <p class="eyebrow">TU MOMENTO, TU BIENESTAR</p>
+        <h2>Un espacio para volver a ti</h2>
+        <p>Dedica tiempo a cuidarte. En Alana Spa te ayudamos a encontrar el servicio ideal para sentirte bien.</p>
+    </div>
+    <div class="experience__steps">
+        <article class="experience__step">
+            <span>01</span>
+            <i class="bi bi-search-heart"></i>
+            <h3>Explora</h3>
+            <p>Conoce nuestros servicios y encuentra el que mejor va contigo.</p>
+        </article>
+        <article class="experience__step">
+            <span>02</span>
+            <i class="bi bi-chat-heart"></i>
+            <h3>Conversemos</h3>
+            <p>Escríbenos por WhatsApp para resolver tus dudas.</p>
+        </article>
+        <article class="experience__step">
+            <span>03</span>
+            <i class="bi bi-calendar-heart"></i>
+            <h3>Agenda</h3>
+            <p>Coordina tu visita y prepárate para disfrutar tu momento.</p>
+        </article>
+    </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+    <h2>Regálate un momento para ti</h2>
+    <p>Elige tu servicio y escríbenos por WhatsApp: coordinamos tu fecha y hora.</p>
+    <a class="btn btn--light" [href]="linkGeneral()" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Escríbenos por WhatsApp</a>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer" id="contacto">
+    <div class="footer__col">
+        <a class="brand" routerLink="/"><i class="bi bi-flower1"></i> {{ negocio()?.nombre }}</a>
+        <p>Belleza y bienestar siempre contigo.</p>
+    </div>
+    <div class="footer__col">
+        <h4>Contacto</h4>
+        <p><i class="bi bi-geo-alt"></i> {{ negocio()?.direccion }}</p>
+        <p><i class="bi bi-envelope"></i> {{ negocio()?.correo }}</p>
+        <p><i class="bi bi-whatsapp"></i> <a [href]="linkGeneral()" target="_blank" rel="noopener">{{ telefono }}</a></p>
+    </div>
+    <div class="footer__col">
+        <h4>Horario</h4>
+        @for (g of horariosTexto(); track g.dias) {
+            <p><strong>{{ g.dias }}:</strong> {{ g.texto }}</p>
+        }
+    </div>
+    <div class="footer__col footer__col--map">
+        <h4>Ubicación</h4>
+        @if (mapaUrl(); as url) {
+            <iframe class="footer__map" [src]="url" title="Ubicación de Alana Spa en el mapa"
+                    loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        }
+    </div>
+</footer>

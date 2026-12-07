@@ -1,0 +1,120 @@
+<!-- ===== NAVBAR ===== -->
+<header class="topbar">
+    <a class="brand" routerLink="/">
+        <i class="bi bi-flower1"></i> Alana Spa
+    </a>
+    <nav class="topbar__nav">
+        <a routerLink="/">Inicio</a>
+        <a routerLink="/servicios">Servicios</a>
+        <a routerLink="/" fragment="nosotros">Nosotros</a>
+        <a routerLink="/" fragment="contacto">Contacto</a>
+    </nav>
+    <div class="topbar__actions">
+        <a class="topbar__login" routerLink="/login"><i class="bi bi-person"></i> Iniciar sesión</a>
+        <a class="btn-outline" routerLink="/servicios"><i class="bi bi-calendar-check"></i> Elegir servicio</a>
+    </div>
+</header>
+
+<main class="auth">
+
+    <!-- ===== PANEL IZQUIERDO ===== -->
+    <section class="hero">
+        <div class="hero__content">
+            <p class="hero__eyebrow">ÚNETE A ALANA SPA</p>
+            <h1>Crea tu cuenta<br>en un minuto</h1>
+            <p class="hero__text">
+                Con tu cuenta puedes ver tus citas, cancelarlas si no puedes asistir
+                y revisar tu historial en Alana Spa.
+            </p>
+
+            <ul class="features">
+                <li>
+                    <span class="features__icon"><i class="bi bi-calendar3"></i></span>
+                    <div><strong>Consulta tus citas</strong><small>Mira las citas que tienes programadas.</small></div>
+                </li>
+                <li>
+                    <span class="features__icon"><i class="bi bi-file-earmark-text"></i></span>
+                    <div><strong>Tu historial siempre a la mano</strong><small>Revisa tus citas anteriores y próximos servicios.</small></div>
+                </li>
+                <li>
+                    <span class="features__icon"><i class="bi bi-envelope-heart"></i></span>
+                    <div><strong>¿Ya reservaste antes?</strong><small>Usa el mismo correo que le diste a Alana Spa y verás tus citas.</small></div>
+                </li>
+            </ul>
+
+            <p class="hero__script">Belleza y bienestar<br>siempre contigo <i class="bi bi-heart"></i></p>
+        </div>
+        <div class="hero__image" style="background-image:url('/assets/img/spa-login.jpg')"></div>
+    </section>
+
+    <!-- ===== PANEL DERECHO (CARD) ===== -->
+    <section class="panel">
+        <div class="card">
+
+            <div class="tabs">
+                <a class="tabs__item" routerLink="/login">Iniciar sesión</a>
+                <a class="tabs__item is-active" routerLink="/registro">Crear cuenta</a>
+            </div>
+
+            <h2>Crea tu cuenta</h2>
+            <p class="card__sub">Completa tus datos para registrarte como clienta</p>
+
+            <div class="alert" [class.ok]="exito()" role="alert" [hidden]="!mensaje()">
+                <i class="bi" [class.bi-exclamation-circle]="!exito()" [class.bi-check-circle]="exito()"></i>
+                {{ mensaje() }}
+            </div>
+
+            <form #f="ngForm" (ngSubmit)="registrar()" novalidate>
+                <div class="fila2">
+                    <label class="field">
+                        <i class="bi bi-person"></i>
+                        <input type="text" name="nombres" placeholder="Nombres *" [(ngModel)]="nombres"
+                               maxlength="100" required autocomplete="given-name">
+                    </label>
+                    <label class="field">
+                        <i class="bi bi-person"></i>
+                        <input type="text" name="apellidos" placeholder="Apellidos" [(ngModel)]="apellidos"
+                               maxlength="100" autocomplete="family-name">
+                    </label>
+                </div>
+
+                <label class="field">
+                    <i class="bi bi-whatsapp"></i>
+                    <input type="tel" name="telefono" placeholder="Teléfono / WhatsApp * (987654321)" [(ngModel)]="telefono"
+                           maxlength="20" pattern="\+?[0-9 ]{6,20}" required autocomplete="tel">
+                </label>
+
+                <label class="field">
+                    <i class="bi bi-envelope"></i>
+                    <input type="email" name="correo" placeholder="Correo electrónico *" [(ngModel)]="correo"
+                           required autocomplete="email">
+                </label>
+
+                <label class="field">
+                    <i class="bi bi-lock"></i>
+                    <input [type]="verPassword() ? 'text' : 'password'" name="password" placeholder="Contraseña (mínimo 8 caracteres) *"
+                           [(ngModel)]="password" minlength="8" maxlength="72" required autocomplete="new-password">
+                    <button type="button" class="field__toggle" aria-label="Mostrar contraseña" (click)="toggleVerPassword()">
+                        <i class="bi" [class.bi-eye]="verPassword()" [class.bi-eye-slash]="!verPassword()"></i>
+                    </button>
+                </label>
+
+                @if (password) {
+                    <div class="meter" [attr.data-nivel]="fuerza" aria-live="polite">
+                        <div class="meter__bars">
+                            <span [class.on]="fuerza >= 1"></span><span [class.on]="fuerza >= 2"></span>
+                            <span [class.on]="fuerza >= 3"></span><span [class.on]="fuerza >= 4"></span>
+                        </div>
+                        <small>Seguridad: {{ fuerzaTexto }}</small>
+                    </div>
+                }
+
+                <button type="submit" class="btn-primary" [disabled]="cargando() || exito() || f.invalid">
+                    {{ cargando() ? 'Creando cuenta...' : 'Crear cuenta' }}
+                </button>
+            </form>
+
+            <p class="card__foot">¿Ya tienes una cuenta? <a routerLink="/login">Iniciar sesión</a></p>
+        </div>
+    </section>
+</main>

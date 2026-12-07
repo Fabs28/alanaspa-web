@@ -1,0 +1,25 @@
+/* Solo lo propio del registro; el resto del diseño viene de login.component.css */
+.card { max-width: 480px; }
+
+.fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fila2 .field { min-width: 0; }
+
+.alert.ok { background: #ecf7ef; color: #2f7a4a; border-color: #bfe1c9; }
+
+.btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary:disabled:hover { background: var(--rose-600); }
+
+/* Medidor de seguridad de la contraseña (solo visual) */
+.meter { margin: -4px 0 18px; }
+.meter__bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.meter__bars span { height: 4px; border-radius: 4px; background: var(--border); transition: background .2s; }
+.meter small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.meter[data-nivel="1"] .on { background: #d9534f; }
+.meter[data-nivel="2"] .on { background: #e6a23c; }
+.meter[data-nivel="3"] .on { background: #8ec06c; }
+.meter[data-nivel="4"] .on { background: #2f9e5b; }
+
+@media (max-width: 520px) {
+    .fila2 { grid-template-columns: 1fr; gap: 0; }
+    .card { padding: 24px 20px 28px; }
+}
